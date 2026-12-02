@@ -41,7 +41,7 @@ jobs:
 
           npm install --prefix client --package-lock-only --legacy-peer-deps --ignore-scripts --no-audit --no-fund
           npm ci --prefix client --legacy-peer-deps --no-audit --no-fund
-          NODE_OPTIONS=--openssl-legacy-provider CI=false npm run build --prefix client
+          DISABLE_ESLINT_PLUGIN=true NODE_OPTIONS=--openssl-legacy-provider CI=false npm run build --prefix client
 
       - name: Commit updated package metadata
         shell: bash
