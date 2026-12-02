@@ -38,7 +38,7 @@ router.post(
       console.log('check new', movie);
 
       if (!movie) return res.sendStatus(404);
-      movie.image = `${url}/${file.path}`;
+      movie.image = `${url}/uploads/movies/${file.filename}`;
       await movie.save();
       res.send({ movie, file });
     } catch (e) {
