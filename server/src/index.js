@@ -75,6 +75,7 @@ async function ensureBootstrapSuperadmin() {
 
 async function startServer() {
   await connectToDatabase();
+  await ensureBootstrapSuperadmin();
 
   const server = app.listen(port, '0.0.0.0', () => {
     console.log(`MovieStore API listening on port ${port}`);
