@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 concurrency:
   group: moviestore-upstream-import
@@ -28,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 https://github.com/charangajjala/MovieStore.git /tmp/MovieStore-upstream
-          rsync -a --exclude='.git' /tmp/MovieStore-upstream/ ./
+          rsync -a --exclude='.git' --exclude='.github/workflows/*' /tmp/MovieStore-upstream/ ./
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
