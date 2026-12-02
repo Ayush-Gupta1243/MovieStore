@@ -8,6 +8,8 @@ import {
   SELECT_ALL_USERS
 } from '../types';
 
+const API_BASE_URL = process.env.REACT_APP_API_URL || '';
+
 import { setAlert } from './alert';
 
 export const toggleUserDialog = () => ({ type: TOGGLE_USER_DIALOG });
@@ -22,7 +24,7 @@ export const selectAllUsers = () => ({ type: SELECT_ALL_USERS });
 export const getUsers = () => async dispatch => {
   try {
     const token = localStorage.getItem('jwtToken');
-    const url = '/users';
+    const url = `${API_BASE_URL}/users`;
     const response = await fetch(url, {
       method: 'GET',
       headers: {
@@ -41,7 +43,7 @@ export const getUsers = () => async dispatch => {
 export const addUser = user => async dispatch => {
   try {
     const token = localStorage.getItem('jwtToken');
-    const url = '/users/';
+    const url = `${API_BASE_URL}/users/`;
     const response = await fetch(url, {
       method: 'POST',
       headers: {
@@ -71,7 +73,7 @@ export const addUser = user => async dispatch => {
 export const updateUser = (user, id) => async dispatch => {
   try {
     const token = localStorage.getItem('jwtToken');
-    const url = '/users/' + id;
+    const url = `${API_BASE_URL}/users/${id}`;
     const response = await fetch(url, {
       method: 'PATCH',
       headers: {
@@ -101,7 +103,7 @@ export const updateUser = (user, id) => async dispatch => {
 export const deleteUser = id => async dispatch => {
   try {
     const token = localStorage.getItem('jwtToken');
-    const url = '/users/' + id;
+    const url = `${API_BASE_URL}/users/${id}`;
     const response = await fetch(url, {
       method: 'DELETE',
       headers: {
