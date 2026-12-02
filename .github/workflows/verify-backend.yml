@@ -1,0 +1,45 @@
+name: Verify MovieStore backend
+
+on:
+  push:
+    paths:
+      - ".github/workflows/verify-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install backend dependencies and refresh lockfile
+        run: |
+          cd server
+          npm install --no-audit --no-fund
+      - name: Check all backend JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          find server/src -type f -name '*.js' -print0 | while IFS= read -r -d '' file; do
+            node --check "$file"
+          done
+      - name: Commit backend lockfile if updated
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add server/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Backend lockfile is already up to date."
+          else
+            git commit -m "Refresh backend dependency lockfile"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
