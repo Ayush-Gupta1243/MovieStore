@@ -8,7 +8,7 @@ import {
   SELECT_ALL_USERS
 } from '../types';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || '';
+const API_BASE_URL = (process.env.REACT_APP_API_URL || '').replace(/\/+$/, '');
 
 import { setAlert } from './alert';
 
