@@ -1,39 +1,37 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
 
-const simple = async (req, res, next) => {
+const authenticate = async (req, res, next, requireSuperadmin) => {
   try {
-    const token = req.header('Authorization').replace('Bearer ', '');
-    const decoded = jwt.verify(token, 'mySecret');
+    const authorization = req.header('Authorization') || '';
+    if (!authorization.startsWith('Bearer ')) {
+      return res.status(401).send({ error: 'Please authenticate.' });
+    }
+
+    const token = authorization.slice('Bearer '.length).trim();
+    if (!token) {
+      return res.status(401).send({ error: 'Please authenticate.' });
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findOne({
       _id: decoded._id,
       'tokens.token': token,
     });
-    if (!user) throw new Error();
+
+    if (!user || (requireSuperadmin && user.role !== 'superadmin')) {
+      return res.status(401).send({ error: 'Please authenticate.' });
+    }
+
     req.token = token;
     req.user = user;
-    next();
-  } catch (e) {
-    res.status(401).send({ error: 'Please authenticate.' });
+    return next();
+  } catch (error) {
+    return res.status(401).send({ error: 'Please authenticate.' });
   }
 };
 
-const enhance = async (req, res, next) => {
-  try {
-    const token = req.header('Authorization').replace('Bearer ', '');
-    const decoded = jwt.verify(token, 'mySecret');
-    const user = await User.findOne({
-      _id: decoded._id,
-      'tokens.token': token,
-    });
-    if (!user || user.role !== 'superadmin') throw new Error();
-    req.token = token;
-    req.user = user;
-    console.log('new here',req.user);
-    next();
-  } catch (e) {
-    res.status(401).send({ error: 'Please authenticate.' });
-  }
-};
+const simple = (req, res, next) => authenticate(req, res, next, false);
+const enhance = (req, res, next) => authenticate(req, res, next, true);
 
 module.exports = { simple, enhance };
