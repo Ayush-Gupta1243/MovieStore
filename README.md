@@ -220,8 +220,22 @@ This project is licensed under the MIT License - see the [License](LICENSE) file
 
 ## Deployment notes
 
+### Frontend (Vercel)
+
 - The React client is deployed from the `client/` directory.
 - The project build uses Node.js 24, Dart Sass, and Create React App 5.
-- The Express API in `server/` is a separate backend service and must be deployed and configured before login, reservations, uploads, and database-backed pages can work in production.
-- Configure the backend's `MONGODB_URI`, `GMAIL_USER`, and `GMAIL_PASSWORD` as private environment variables on the backend host. Do not commit real credentials.
-- Configure the frontend's Google and Facebook OAuth app IDs as frontend build environment variables when those login providers are enabled.
+- After the backend has a public HTTPS domain, add `REACT_APP_API_URL=https://<backend-domain>` as a Vercel Production environment variable and redeploy the frontend. Do not add a trailing slash.
+
+### Backend (Railway)
+
+- Connect this repository to a Railway service and set its **Root Directory** to `/server`.
+- **Start Command:** `npm start`
+- **Healthcheck Path:** `/health`
+- Configure the private Railway Variables: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET` (at least 32 random characters), `JWT_EXPIRES_IN=7d`, and `CORS_ORIGINS=https://moviestore-ashen.vercel.app`.
+- Email invitations are optional. To enable them, also set `GMAIL_USER` and a Gmail App Password in `GMAIL_PASSWORD`.
+- A sample configuration is in `server/.env.example`. Never commit production credentials.
+
+### Database and uploads
+
+- Create a MongoDB Atlas database and use its connection string for `MONGODB_URI`. Allow network access from Railway as required by your Atlas network access list.
+- Image uploads currently use the service filesystem. Railway service filesystems are ephemeral; configure object storage (such as Cloudinary or S3-compatible storage) before relying on persistent profile/movie/cinema photo uploads.
