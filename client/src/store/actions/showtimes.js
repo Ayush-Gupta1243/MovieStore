@@ -7,6 +7,8 @@ import {
 } from '../types';
 import { setAlert } from './alert';
 
+const API_BASE_URL = process.env.REACT_APP_API_URL || '';
+
 export const toggleDialog = () => ({ type: TOGGLE_DIALOG });
 
 export const selectShowtime = showtime => ({
@@ -19,7 +21,7 @@ export const selectAllShowtimes = () => ({ type: SELECT_ALL_SHOWTIMES });
 export const getShowtimes = () => async dispatch => {
   try {
     const token = localStorage.getItem('jwtToken');
-    const url = '/showtimes';
+    const url = `${API_BASE_URL}/showtimes`;
     const response = await fetch(url, {
       method: 'GET',
       headers: {
@@ -38,7 +40,7 @@ export const getShowtimes = () => async dispatch => {
 export const addShowtime = showtime => async dispatch => {
   try {
     const token = localStorage.getItem('jwtToken');
-    const url = '/showtimes/';
+    const url = `${API_BASE_URL}/showtimes/`;
     const response = await fetch(url, {
       method: 'POST',
       headers: {
@@ -63,7 +65,7 @@ export const addShowtime = showtime => async dispatch => {
 export const updateShowtime = (showtime, id) => async dispatch => {
   try {
     const token = localStorage.getItem('jwtToken');
-    const url = '/showtimes/' + id;
+    const url = `${API_BASE_URL}/showtimes/${id}`;
     const response = await fetch(url, {
       method: 'PATCH',
       headers: {
@@ -88,7 +90,7 @@ export const updateShowtime = (showtime, id) => async dispatch => {
 export const deleteShowtime = id => async dispatch => {
   try {
     const token = localStorage.getItem('jwtToken');
-    const url = '/showtimes/' + id;
+    const url = `${API_BASE_URL}/showtimes/${id}`;
     const response = await fetch(url, {
       method: 'DELETE',
       headers: {
