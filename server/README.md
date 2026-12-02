@@ -44,3 +44,14 @@ The frontend API actions use this variable; an empty value keeps the local same-
 ## Persistent uploads
 
 The current image-upload implementation writes to the service filesystem. Railway service filesystems are ephemeral, so use persistent object storage (for example Cloudinary or S3-compatible storage) before relying on user/movie/cinema photo uploads in production.
+
+### First super-admin account
+
+To create the first admin account for a fresh database, set all four Railway Variables below before the first deployment:
+
+- `BOOTSTRAP_SUPERADMIN_NAME`
+- `BOOTSTRAP_SUPERADMIN_USERNAME`
+- `BOOTSTRAP_SUPERADMIN_EMAIL`
+- `BOOTSTRAP_SUPERADMIN_PASSWORD` — generate a unique random password of at least 16 characters.
+
+The backend creates the account as `superadmin` after MongoDB connects. The bootstrap is idempotent: later restarts do not reset the password or recreate the account. Keep these values private. Sign in with this account, add movies/cinemas/showtimes, then you may remove the four bootstrap variables from Railway.
