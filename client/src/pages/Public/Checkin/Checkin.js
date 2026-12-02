@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { makeStyles, Grid, Typography } from '@material-ui/core';
 
+const API_BASE_URL = (process.env.REACT_APP_API_URL || '').replace(/\/+$/, '');
+
 const useStyles = makeStyles(theme => ({
   title: {
     fontSize: '3rem',
@@ -23,7 +25,7 @@ function Checkin(props) {
   const checkinReservations = async id => {
     try {
       const token = localStorage.getItem('jwtToken');
-      const url = '/reservations/checkin/' + id;
+      const url = `${API_BASE_URL}/reservations/checkin/${id}`;
       const response = await fetch(url, {
         method: 'GET',
         headers: {
