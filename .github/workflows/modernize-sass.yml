@@ -35,6 +35,7 @@ jobs:
           delete pkg.dependencies.webpack;
           pkg.dependencies.sass = '^1.77.8';
           pkg.dependencies['react-scripts'] = '5.0.1';
+          pkg.dependencies.ajv = '^8.17.1';
           fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + '\n');
           NODE
 
