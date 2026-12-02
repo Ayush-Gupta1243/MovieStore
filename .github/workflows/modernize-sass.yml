@@ -32,6 +32,7 @@ jobs:
           const path = 'client/package.json';
           const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
           delete pkg.dependencies['node-sass'];
+          delete pkg.dependencies.webpack;
           pkg.dependencies.sass = '^1.77.8';
           fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + '\n');
           NODE
