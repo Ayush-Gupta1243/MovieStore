@@ -32,6 +32,8 @@ import BookingSeats from './components/BookingSeats/BookingSeats';
 import BookingCheckout from './components/BookingCheckout/BookingCheckout';
 import BookingInvitation from './components/BookingInvitation/BookingInvitation';
 
+const API_BASE_URL = (process.env.REACT_APP_API_URL || '').replace(/\/+$/, '');
+
 import jsPDF from 'jspdf';
 
 class BookingPage extends Component {
@@ -288,7 +290,7 @@ class BookingPage extends Component {
     if (!invitations) return;
     try {
       const token = localStorage.getItem('jwtToken');
-      const url = '/invitations';
+      const url = `${API_BASE_URL}/invitations`;
       const response = await fetch(url, {
         method: 'POST',
         headers: {
