@@ -1,59 +1,52 @@
-const express = require('express');
 const path = require('path');
 
-if (process.env.NODE_ENV !== 'production') {
-  require('dotenv').config({ path: path.join(__dirname, '../.env') });
+// Load local environment variables for development.
+// Production hosts should provide variables through their encrypted settings.
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
+
+const app = require('./app');
+const { connectToDatabase, mongoose } = require('./db/mongoose');
+
+const requiredVariables = ['MONGODB_URI', 'JWT_SECRET'];
+const missingVariables = requiredVariables.filter((name) => !process.env[name]);
+
+if (missingVariables.length) {
+  console.error(`Missing required environment variables: ${missingVariables.join(', ')}`);
+  process.exit(1);
 }
 
-require('./db/mongoose');
+if (process.env.JWT_SECRET.length < 32) {
+  console.error('JWT_SECRET must be at least 32 characters long.');
+  process.exit(1);
+}
 
-// Routes
-const userRouter = require('./routes/users');
-const movieRouter = require('./routes/movies');
-const cinemaRouter = require('./routes/cinema');
-const showtimeRouter = require('./routes/showtime');
-const reservationRouter = require('./routes/reservation');
-const invitationsRouter = require('./routes/invitations');
+const port = Number(process.env.PORT) || 8080;
 
-const app = express();
-app.disable('x-powered-by');
-const port = process.env.PORT || 8080;
+async function startServer() {
+  await connectToDatabase();
 
-// Serve static files from the React app
-app.use(express.static(path.join(__dirname, '../../client/build')));
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+  const server = app.listen(port, '0.0.0.0', () => {
+    console.log(`MovieStore API listening on port ${port}`);
+  });
 
-app.use(function(req, res, next) {
-  // Website you wish to allow to connect
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const shutdown = async (signal) => {
+    console.log(`${signal} received; shutting down MovieStore API`);
+    server.close(async () => {
+      try {
+        await mongoose.disconnect();
+        process.exit(0);
+      } catch (error) {
+        console.error('Error while closing MongoDB connection:', error.message);
+        process.exit(1);
+      }
+    });
+  };
 
-  // Request methods you wish to allow
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, PATCH, DELETE');
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
 
-  // Request headers you wish to allow
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'Access-Control-Allow-Headers, Origin,Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers,X-Access-Token,XKey,Authorization'
-  );
-
-  //  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
-
-  // Pass to next layer of middleware
-  next();
+startServer().catch((error) => {
+  console.error('Unable to start MovieStore API:', error.message);
+  process.exit(1);
 });
-app.use(express.json());
-app.use(userRouter);
-app.use(movieRouter);
-app.use(cinemaRouter);
-app.use(showtimeRouter);
-app.use(reservationRouter);
-app.use(invitationsRouter);
-
-// app.get('/api/test', (req, res) => res.send('Hello World'))
-
-// The "catchall" handler: for any request that doesn't
-// match one above, send back React's index.html file.
-app.get('/*', (req, res) => {
-  res.sendFile(path.join(__dirname + '../client/index.html'));
-});
-app.listen(port, () => console.log(`app is running in PORT: ${port}`));
