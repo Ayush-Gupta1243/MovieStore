@@ -29,7 +29,7 @@ router.post('/cinemas/photo/:id', upload('cinemas').single('file'), async (req, 
     }
     const cinema = await Cinema.findById(movieId);
     if (!cinema) return res.sendStatus(404);
-    cinema.image = `${url}/${file.path}`;
+    cinema.image = `${url}/uploads/cinemas/${file.filename}`;
     await cinema.save();
     res.send({ cinema, file });
   } catch (e) {
