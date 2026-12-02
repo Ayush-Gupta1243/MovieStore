@@ -217,3 +217,11 @@ This project is licensed under the MIT License - see the [License](LICENSE) file
 
 14. [GitHub - MovieStore Code Repository](https://github.com/charangajjala/MovieStore)  
     The GitHub repository for the source code of the Movie Ticket Booking System project.
+
+## Deployment notes
+
+- The React client is deployed from the `client/` directory.
+- The project build uses Node.js 24, Dart Sass, and Create React App 5.
+- The Express API in `server/` is a separate backend service and must be deployed and configured before login, reservations, uploads, and database-backed pages can work in production.
+- Configure the backend's `MONGODB_URI`, `GMAIL_USER`, and `GMAIL_PASSWORD` as private environment variables on the backend host. Do not commit real credentials.
+- Configure the frontend's Google and Facebook OAuth app IDs as frontend build environment variables when those login providers are enabled.
