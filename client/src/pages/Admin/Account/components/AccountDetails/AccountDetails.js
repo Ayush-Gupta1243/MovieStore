@@ -11,6 +11,8 @@ import {
   PortletFooter
 } from '../../../../../components';
 
+const API_BASE_URL = (process.env.REACT_APP_API_URL || '').replace(/\/+$/, '');
+
 // Component styles
 import styles from './styles';
 
@@ -39,7 +41,7 @@ class Account extends Component {
       const token = localStorage.getItem('jwtToken');
       let body = { name, email, phone };
       if (password) body = { ...body, password };
-      const url = '/users/me';
+      const url = `${API_BASE_URL}/users/me`;
       const response = await fetch(url, {
         method: 'PATCH',
         headers: {
